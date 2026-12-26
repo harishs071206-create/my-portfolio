@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08040b">
+  <meta name="description" content="Welcome to Harish S.'s AI and Data Science portfolio.">
+  <title>Welcome | Harish S.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --bg: #08040b;
+      --text: #fff7f4;
+      --muted: #cbb6c9;
+      --ember: #ff8a5b;
+      --amber: #fbbf24;
+      --violet: #c084fc;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    }
+    #robot-portal-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      z-index: 1;
+    }
+    .portal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(20px, 4vh, 40px) 24px;
+      transition: opacity 0.45s ease;
+    }
+    body.is-entering .portal-overlay {
+      opacity: 0;
+    }
+    .portal-top {
+      text-align: center;
+    }
+    .portal-kicker {
+      margin: 0 0 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+    h1 {
+      margin: 0;
+      font-family: "Space Grotesk", Arial, sans-serif;
+      font-size: clamp(1.8rem, 4.4vw, 3.1rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, var(--text), var(--ember), var(--amber));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .portal-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .enter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border: 1.5px solid rgba(255, 138, 91, 0.7);
+      border-radius: 999px;
+      background: rgba(14, 6, 18, 0.78);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 138, 91, 0.28), inset 0 1px rgba(255, 255, 255, 0.12);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .enter-btn:hover,
+    .enter-btn:focus-visible {
+      transform: translateY(-2px) scale(1.03);
+      border-color: var(--amber);
+      box-shadow: 0 0 38px rgba(255, 138, 91, 0.52);
+      outline: none;
+    }
+    .enter-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 12px var(--amber);
+      animation: pulseDot 1.4s ease-in-out infinite;
+    }
+    .portal-hint {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .warp-hud {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: min(360px, calc(100% - 48px));
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    body.is-entering .warp-hud {
+      opacity: 1;
+    }
+    .warp-tech {
+      margin: 0 0 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+    .warp-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 138, 91, 0.18);
+      overflow: hidden;
+    }
+    .warp-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--ember), var(--amber), var(--violet));
+      transition: width 0.08s linear;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.5; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="robot-portal-canvas" aria-label="3D Humanoid Robot — Click the robot or its eyes to enter portfolio"></canvas>
+
+  <div class="portal-overlay">
+    <div class="portal-top">
+      <p class="portal-kicker">AI &amp; ROBOTICS INTERFACE</p>
+      <h1>Welcome to My Portfolio</h1>
+    </div>
+
+    <div class="portal-bottom">
+      <button class="enter-btn" id="enterEyeBtn" type="button">
+        <span class="enter-dot" aria-hidden="true"></span>
+        Touch Robot Eyes to Enter
+      </button>
+      <p class="portal-hint">Click the robot's glowing eyes to enter the 3D neural core</p>
+    </div>
+  </div>
+
+  <div class="warp-hud" aria-live="polite">
+    <p class="warp-tech" id="warpTechLabel">INITIALIZING OPTICAL CORE...</p>
+    <div class="warp-bar"><div class="warp-fill" id="warpFill"></div></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    (() => {
+      const canvas = document.getElementById("robot-portal-canvas");
+      const enterBtn = document.getElementById("enterEyeBtn");
+      const warpTechLabel = document.getElementById("warpTechLabel");
+      const warpFill = document.getElementById("warpFill");
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (typeof THREE === "undefined") {
+        const go = () => { window.location.href = "./portfolio.html"; };
+        canvas.addEventListener("click", go);
+        enterBtn.addEventListener("click", go);
+        return;
+      }
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x08040b);
+      scene.fog = new THREE.FogExp2(0x08040b, 0.022);
+
+      const camera = new THREE.PerspectiveCamera(46, window.innerWidth / Math.max(1, window.innerHeight), 0.05, 220);
+      camera.position.set(0, 1.38, 4.35);
+
+      // Studio & Ember Rim Lighting
+      scene.add(new THREE.AmbientLight(0x2d1626, 1.9));
+      const keyLight = new THREE.DirectionalLight(0xfff7f4, 2.4);
+      keyLight.position.set(3.5, 5.5, 4.8);
+      scene.add(keyLight);
+
+      const emberRim = new THREE.DirectionalLight(0xff8a5b, 2.1);
+      emberRim.position.set(-4.5, 2.5, -3.5);
+      scene.add(emberRim);
+
+      const violetFill = new THREE.PointLight(0xc084fc, 1.8, 18);
+      violetFill.position.set(2.8, 0.6, 2.4);
+      scene.add(violetFill);
+
+      // --- 1. Sleek 3D Humanoid Robot (matching reference aesthetic) ---
+      const robotGroup = new THREE.Group();
+      scene.add(robotGroup);
+
+      const matSilverArmor = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.24, metalness: 0.55 });
+      const matMatteArmor = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.48 });
+      const matDarkJoint = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.34, metalness: 0.85 });
+      const matGlossVisor = new THREE.MeshStandardMaterial({ color: 0x03050a, roughness: 0.06, metalness: 0.96 });
+      const matEyeGlow = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+      const matEyeHalo = new THREE.MeshBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: 0.55 });
+
+      // Sculpted Chest & Abdomen
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.48, 1.28, 28), matSilverArmor);
+      torso.scale.set(1.08, 1.0, 0.68);
+      torso.position.y = 0.55;
+      robotGroup.add(torso);
+
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.22, 20), matDarkJoint);
+      collar.position.y = 1.2;
+      robotGroup.add(collar);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.26, 16), matDarkJoint);
+      neck.position.y = 1.38;
+      robotGroup.add(neck);
+
+      // Head Group (Tracks mouse & holds glowing twin rectangular eyes)
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.68, 0.04);
+      robotGroup.add(headGroup);
+
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.36, 28, 24), matMatteArmor);
+      helmet.scale.set(0.92, 1.15, 1.04);
+      headGroup.add(helmet);
+
+      // Side Ear Sensors
+      [-0.33, 0.33].forEach(ex => {
+        const earOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 20), matSilverArmor);
+        earOuter.rotation.z = Math.PI / 2;
+        earOuter.position.set(ex, 0.02, -0.02);
+        headGroup.add(earOuter);
+
+        const earInner = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.095, 16), matDarkJoint);
+        earInner.rotation.z = Math.PI / 2;
+        earInner.position.set(ex, 0.02, -0.02);
+        headGroup.add(earInner);
+      });
+
+      // Glossy Black Face Visor
+      const visor = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 20), matGlossVisor);
+      visor.scale.set(0.88, 1.04, 0.62);
+      visor.position.set(0, -0.01, 0.19);
+      headGroup.add(visor);
+
+      // Twin Glowing Rectangular Robot Eyes (Target for clicking/entering!)
+      const eyeTargetPos = new THREE.Vector3(0, 1.69, 0.38);
+      [-0.105, 0.105].forEach(ex => {
+        const eyeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.046, 0.03), matEyeGlow);
+        eyeMesh.position.set(ex, 0.02, 0.365);
+        eyeMesh.rotation.y = ex * -0.45;
+        headGroup.add(eyeMesh);
+
+        const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.09), matEyeHalo);
+        halo.position.set(ex, 0.02, 0.38);
+        halo.rotation.y = ex * -0.45;
+        headGroup.add(halo);
+      });
+
+      // Shoulders & Arms
+      [-1, 1].forEach(side => {
+        const shoulderMount = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 18), matSilverArmor);
+        shoulderMount.position.set(side * 0.72, 1.02, 0);
+        robotGroup.add(shoulderMount);
+
+        const shoulderLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.025, 0.05), matEyeGlow);
+        shoulderLed.position.set(side * 0.92, 1.02, 0.06);
+        robotGroup.add(shoulderLed);
+
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.68, 18), matMatteArmor);
+        upperArm.position.set(side * 0.78, 0.56, 0.04);
+        upperArm.rotation.z = side * -0.14;
+        robotGroup.add(upperArm);
+
+        const elbow = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.16, 18), matDarkJoint);
+        elbow.rotation.z = Math.PI / 2;
+        elbow.position.set(side * 0.84, 0.16, 0.08);
+        robotGroup.add(elbow);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.62, 18), matSilverArmor);
+        forearm.position.set(side * 0.88, -0.22, 0.18);
+        forearm.rotation.x = -0.28;
+        robotGroup.add(forearm);
+      });
+
+      // --- 2. 3D Neural Network Wireframe Constellation around Robot ---
+      const netGroup = new THREE.Group();
+      scene.add(netGroup);
+
+      const netNodes = [];
+      for (let i = 0; i < 42; i++) {
+        const nx = (Math.random() - 0.5) * 8.5;
+        const ny = (Math.random() - 0.5) * 4.2 + 1.1;
+        const nz = (Math.random() - 0.5) * 3.2 - 0.5;
+        netNodes.push(new THREE.Vector3(nx, ny, nz));
+      }
+
+      const dotGeo = new THREE.BufferGeometry().setFromPoints(netNodes);
+      const dotMat = new THREE.PointsMaterial({ color: 0xfff7f4, size: 0.045, transparent: true, opacity: 0.75 });
+      netGroup.add(new THREE.Points(dotGeo, dotMat));
+
+      const linePts = [];
+      for (let i = 0; i < netNodes.length; i++) {
+        for (let j = i + 1; j < netNodes.length; j++) {
+          if (netNodes[i].distanceTo(netNodes[j]) < 2.2) {
+            linePts.push(netNodes[i], netNodes[j]);
+          }
+        }
+      }
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: 0.24 });
+      netGroup.add(new THREE.LineSegments(lineGeo, lineMat));
+
+      // --- 2b. Advanced 3D Background (Cyber Grid, Holo Halo Rings, Orbiting AI Satellites, Rising Data Particles) ---
+      const bgAdvGroup = new THREE.Group();
+      scene.add(bgAdvGroup);
+
+      const floorGrid = new THREE.GridHelper(36, 36, 0xff8a5b, 0x2a1222);
+      floorGrid.position.set(0, -0.65, -2);
+      floorGrid.material.transparent = true;
+      floorGrid.material.opacity = 0.28;
+      bgAdvGroup.add(floorGrid);
+
+      // Rotating Holographic HUD Rings behind the robot
+      const holoRingA = new THREE.Mesh(
+        new THREE.TorusGeometry(2.35, 0.018, 12, 72),
+        new THREE.MeshBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: 0.42 })
+      );
+      holoRingA.position.set(0, 1.35, -1.35);
+      bgAdvGroup.add(holoRingA);
+
+      const holoRingB = new THREE.Mesh(
+        new THREE.TorusGeometry(2.85, 0.014, 10, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.34 })
+      );
+      holoRingB.position.set(0, 1.35, -1.55);
+      bgAdvGroup.add(holoRingB);
+
+      const holoRingC = new THREE.Mesh(
+        new THREE.TorusGeometry(3.35, 0.012, 10, 64),
+        new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.26 })
+      );
+      holoRingC.position.set(0, 1.35, -1.75);
+      bgAdvGroup.add(holoRingC);
+
+      // Orbiting 3D AI Satellites / Data Crystals
+      const bgSatellites = [];
+      for (let i = 0; i < 6; i++) {
+        const satGroup = new THREE.Group();
+        const crystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.14, 0),
+          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xff8a5b : 0xfbbf24, emissive: i % 2 === 0 ? 0xff7849 : 0xd97706, emissiveIntensity: 0.7, roughness: 0.2, metalness: 0.8 })
+        );
+        const satRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.24, 0.012, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.65 })
+        );
+        satRing.rotation.x = Math.PI / 2;
+        satGroup.add(crystal, satRing);
+        bgAdvGroup.add(satGroup);
+        bgSatellites.push({ group: satGroup, angle: (i / 6) * Math.PI * 2, radius: 2.6 + (i % 2) * 0.7, yBase: 0.9 + (i % 3) * 0.55 });
+      }
+
+      // Rising Ambient Data Particles
+      const ambCount = 160;
+      const ambPos = new Float32Array(ambCount * 3);
+      for (let i = 0; i < ambCount; i++) {
+        ambPos[i * 3] = (Math.random() - 0.5) * 14;
+        ambPos[i * 3 + 1] = -0.6 + Math.random() * 5.2;
+        ambPos[i * 3 + 2] = -0.5 - Math.random() * 8;
+      }
+      const ambGeo = new THREE.BufferGeometry();
+      ambGeo.setAttribute("position", new THREE.BufferAttribute(ambPos, 3));
+      bgAdvGroup.add(new THREE.Points(ambGeo, new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.05, transparent: true, opacity: 0.65 })));
+
+      // --- 3. 3D Technology Warp Tunnel (hidden behind eye until triggered) ---
+      const tunnelGroup = new THREE.Group();
+      tunnelGroup.position.set(0, 1.69, -4);
+      tunnelGroup.visible = false;
+      scene.add(tunnelGroup);
+
+      const tunnelRings = [];
+      const ringColors = [0xff8a5b, 0xfbbf24, 0xc084fc, 0xff7849];
+      for (let i = 0; i < 36; i++) {
+        const rGeo = new THREE.TorusGeometry(2.6 + (i % 3) * 0.45, 0.055, 10, i % 2 === 0 ? 6 : 48);
+        const rMat = new THREE.MeshBasicMaterial({ color: ringColors[i % ringColors.length], transparent: true, opacity: 0.88 });
+        const ring = new THREE.Mesh(rGeo, rMat);
+        ring.position.z = -i * 3.4;
+        ring.rotation.z = i * 0.3;
+        tunnelGroup.add(ring);
+        tunnelRings.push(ring);
+      }
+
+      function createTechSprite(label, accent) {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 72;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "rgba(12, 6, 18, 0.9)";
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(8, 8, 240, 56, 14);
+        else ctx.rect(8, 8, 240, 56);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff7f4";
+        ctx.font = '700 24px "JetBrains Mono", monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, 128, 37);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(2.3, 0.65, 1);
+        return sprite;
+      }
+
+      const techLabels = [
+        "AI / ML", "Python", "NumPy", "Pandas", "scikit-learn",
+        "Deep Learning", "Neural Networks", "Computer Vision", "Robotics",
+        "Data Science", "Power BI", "SQL", "WebGL 3D", "JavaScript",
+        "Java", "HTML & CSS", "Excel", "TensorFlow"
+      ];
+      const techAccents = ["#ff8a5b", "#fbbf24", "#c084fc"];
+      techLabels.forEach((lbl, idx) => {
+        const sprite = createTechSprite(lbl, techAccents[idx % techAccents.length]);
+        const angle = idx * 1.12;
+        const dist = 1.9 + (idx % 3) * 0.55;
+        sprite.position.set(Math.cos(angle) * dist, Math.sin(angle) * dist, -6 - idx * 6.0);
+        tunnelGroup.add(sprite);
+      });
+
+      // Hyperspace particles
+      const pCount = 340;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 1.0 + Math.random() * 4.5;
+        pPos[i * 3] = Math.cos(a) * r;
+        pPos[i * 3 + 1] = Math.sin(a) * r;
+        pPos[i * 3 + 2] = -Math.random() * 120;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+      tunnelGroup.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.14, transparent: true, opacity: 0.85 })));
+
+      // Pointer tracking
+      let ptrX = 0;
+      let ptrY = 0;
+      window.addEventListener("pointermove", e => {
+        ptrX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        ptrY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Enter Eye Sequence
+      let entering = false;
+      let enterStart = 0;
+      const enterDuration = 2300;
+
+      function startEnterEye() {
+        if (entering) return;
+        entering = true;
+        enterStart = performance.now();
+        document.body.classList.add("is-entering");
+
+        if (reducedMotion) {
+          window.location.href = "./portfolio.html";
+        }
+      }
+
+      canvas.addEventListener("click", startEnterEye);
+      enterBtn.addEventListener("click", startEnterEye);
+
+      let elapsed = 0;
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        elapsed += dt;
+
+        if (!entering) {
+          // Idle: Robot gently breathes & tracks mouse with head/eyes
+          robotGroup.position.y = Math.sin(elapsed * 1.4) * 0.03;
+          headGroup.rotation.y += (ptrX * 0.34 - headGroup.rotation.y) * 0.08;
+          headGroup.rotation.x += (ptrY * 0.18 - headGroup.rotation.x) * 0.08;
+
+          netGroup.rotation.y = Math.sin(elapsed * 0.25) * 0.12 + ptrX * 0.08;
+          netGroup.rotation.x = ptrY * 0.05;
+
+          holoRingA.rotation.z = elapsed * 0.22;
+          holoRingB.rotation.z = -elapsed * 0.16;
+          holoRingC.rotation.z = elapsed * 0.12;
+          bgSatellites.forEach((s, idx) => {
+            const a = s.angle + elapsed * 0.35;
+            s.group.position.set(Math.cos(a) * s.radius, s.yBase + Math.sin(elapsed * 1.4 + idx) * 0.22, -1.2 + Math.sin(a) * 1.1);
+            s.group.rotation.y = elapsed * 1.2;
+          });
+          const ambAttr = ambGeo.attributes.position;
+          for (let i = 0; i < ambCount; i++) {
+            let py = ambAttr.array[i * 3 + 1] + dt * 0.45;
+            if (py > 4.6) py = -0.6;
+            ambAttr.array[i * 3 + 1] = py;
+          }
+          ambAttr.needsUpdate = true;
+
+          camera.position.x += (ptrX * 0.22 - camera.position.x) * 0.05;
+          camera.position.y += (1.38 - ptrY * 0.14 - camera.position.y) * 0.05;
+          camera.lookAt(0, 1.38, 0);
+        } else {
+          const p = Math.min(1, (now - enterStart) / enterDuration);
+          warpFill.style.width = `${Math.round(p * 100)}%`;
+
+          if (p < 0.35) {
+            // Phase 1: Zoom straight into the Robot's glowing eyes
+            const zP = p / 0.35;
+            const eased = zP * zP * (3 - 2 * zP);
+            headGroup.rotation.y *= 0.88;
+            headGroup.rotation.x *= 0.88;
+            camera.position.lerpVectors(new THREE.Vector3(0, 1.38, 4.35), new THREE.Vector3(0, 1.69, 0.25), eased);
+            camera.fov = 46 + eased * 24;
+            camera.updateProjectionMatrix();
+            camera.lookAt(eyeTargetPos);
+            warpTechLabel.textContent = "ENTERING ROBOT OPTICAL CORE...";
+          } else {
+            // Phase 2: Inside the eye -> Fly through 3D Technologies Tunnel
+            robotGroup.visible = false;
+            netGroup.visible = false;
+            bgAdvGroup.visible = false;
+            tunnelGroup.visible = true;
+
+            const tP = (p - 0.35) / 0.65;
+            const easedT = tP * tP * (3 - 2 * tP);
+            camera.position.set(0, 1.69, 0.25 - easedT * 114);
+            camera.rotation.z = Math.sin(tP * Math.PI * 2) * 0.16;
+            camera.fov = 70 + easedT * 36;
+            camera.updateProjectionMatrix();
+            camera.lookAt(0, 1.69, camera.position.z - 20);
+
+            const techIdx = Math.min(techLabels.length - 1, Math.floor(tP * techLabels.length));
+            warpTechLabel.textContent = `LOADING ${techLabels[techIdx]}...`;
+
+            for (let i = 0; i < tunnelRings.length; i++) {
+              tunnelRings[i].rotation.z += 0.04 * (i % 2 === 0 ? 1 : -1);
+            }
+          }
+
+          if (p >= 1) {
+            window.location.href = "./portfolio.html";
+            return;
+          }
+        }
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
